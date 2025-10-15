@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>계란으로 바위치기</title>
+
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@100..900&family=Noto+Serif+KR:wght@200..900&display=swap" rel="stylesheet">
+
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: #000;
+    color: #eee;
+    overflow: hidden;
+    font-family: "Noto Sans KR", system-ui, -apple-system, Segoe UI, Roboto, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  }
+
+  
+  .stage {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    padding-top: 14vh; 
+  }
+
+ 
+  .hero img {
+    width: min(95vw, 1200px);
+    height: auto;
+    display: block;
+    object-fit: contain;
+    user-select: none;
+    -webkit-user-drag: none;
+    filter: drop-shadow(0 8px 24px rgba(0,0,0,.6));
+  }
+
+  .typing-wrap {
+    position: absolute;
+    bottom: clamp(80px, 14vh, 180px);
+    width: 100%;
+    text-align: center;
+    font-family: "Noto Serif KR", serif;
+    color: #e8e6df;
+    font-size: clamp(14px, 2.2vmin + 1.6rem, 28px);
+    line-height: 1.6;
+    padding: 0 5vw;
+  }
+
+  .typing { display: inline-block; white-space: pre-wrap; }
+  .caret {
+    display: inline-block; width: .6ch; border-right: 2px solid #e8e6df;
+    animation: blink .9s step-end infinite; vertical-align: bottom; margin-left: 2px;
+  }
+  @keyframes blink { 0%,100%{opacity:0} 50%{opacity:1} }
+
+
+  .enter-overlay {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: #e8f0ff;
+    background: rgba(0,0,0,.62);          /* 딤 */
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .35s ease;
+  }
+  .enter-overlay.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .overlay-inner {
+    text-align: center;
+    padding: 24px 28px;
+  }
+  .cta {
+    font-family: "Noto Sans KR", system-ui, sans-serif;
+    letter-spacing: .18em;
+    font-weight: 800;
+    font-size: clamp(18px, 3.2vmin + .6rem, 40px);
+    line-height: 1.15;
+    text-transform: uppercase;
+    animation: pulse 1.2s ease-in-out infinite;
+  }
+  .sub {
+    margin-top: 10px;
+    font-size: 13px;
+    color: #b7c4d8;
+    opacity: .9;
+  }
+  @keyframes pulse {
+    0%,100% { transform: scale(1); opacity: .9; }
+    50%     { transform: scale(1.04); opacity: 1; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .caret { animation: none; }
+    .cta { animation: none; }
+    .enter-overlay { transition: none; }
+  }
+
+  button {
+  all: unset; 
+  cursor: pointer; 
+}
+
+</style>
+</head>
+<body>
+  <main class="stage" aria-label="시작 화면">
+    <div class="hero" aria-hidden="true">
+      <img src="h1.png" alt="계란으로 바위치기 타이틀" />
+    </div>
+    <div class="typing-wrap">
+      <span id="typing" class="typing" aria-live="polite" aria-atomic="true"></span><span class="caret" aria-hidden="true"></span>
+    </div>
+  </main>
+
+  
+  <div class="enter-overlay" id="enter">
+    <div class="overlay-inner" role="button" tabindex="0" aria-label="화면을 클릭하거나 Enter 키로 게임을 시작하세요">
+      <div class="cta">BREAK YOUR STEREOTYPE </div>
+      <div class="sub">화면을 클릭하면 시작합니다</div>
+    </div>
+  </div>
+
+<script>
+ 
+  const NEXT_URL = "game.html"; // ← 게임 본화면 파일명으로 변경
+
+  // 타이핑 문장
+  const firstLine  = "어리석은 행동이나, 승산이 없는 무모한 시도를 일컫는 속담.\n";
+  const secondLine = "그런데 정말..... 우리의 시도가 무모할까?";
+
+  const el = document.getElementById("typing");
+  const heroImg = document.querySelector(".hero img");
+  const overlay = document.getElementById("enter");
+
+  const speed1 = 80; 
+  const speed2 = 120; 
+
+  function showOverlay() {
+    overlay.classList.add("show");
+    // 아무 곳이나 클릭/터치/키로 시작
+    const start = () => { window.location.href = NEXT_URL; };
+  
+    overlay.addEventListener("click", start, { once: true });
+    overlay.addEventListener("touchstart", start, { once: true, passive: true });
+   
+    overlay.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.code === "Space") { e.preventDefault(); start(); }
+    }, { once: true });
+    // 포커스 주기 (키 사용자를 위해)
+    const inner = overlay.querySelector(".overlay-inner");
+    setTimeout(() => inner.focus(), 50);
+  }
+
+  function typeAll() {
+    let i = 0;
+
+    function typeFirst() {
+      if (i < firstLine.length) {
+        el.textContent += firstLine[i];
+        i++;
+        const ch = firstLine[i - 1];
+        const delay = /[.,?!…]/.test(ch) ? speed1 + 200 : speed1;
+        setTimeout(typeFirst, delay);
+      } else {
+        setTimeout(typeSecond, 700);
+      }
+    }
+
+    function typeSecond() {
+      let j = 0;
+      (function tick(){
+        j++;
+        el.textContent = firstLine + secondLine.slice(0, j);
+        const ch = secondLine[j - 1] || "";
+        const delay = /[.,?!…]/.test(ch) ? speed2 + 220 : speed2;
+        if (j < secondLine.length) {
+          setTimeout(tick, delay);
+        } else {
+          // 타이핑 완료 → 오버레이 표시
+          setTimeout(showOverlay, 1000);
+        }
+      })();
+    }
+
+    typeFirst();
+  }
+
+  if (heroImg.complete) typeAll();
+  else {
+    heroImg.addEventListener("load",  typeAll);
+    heroImg.addEventListener("error", typeAll);
+  }
+</script>
+</body>
+</html>
